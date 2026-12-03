@@ -103,9 +103,9 @@ never uploaded.
 
 ## Known limitations
 
-- **`xfail` and `xpass` are flattened** to `skipped` and `passed`. Under
-  `xfail(strict=True)` an unexpected pass is a failure in pytest but reads as an
-  ordinary pass here.
+- **Expected-failure status distinctions are flattened.** An `xfail` reports as
+  `skipped`; a non-strict `xpass` reports as `passed`. Under `xfail(strict=True)`,
+  an unexpected pass reports as `failed`, preserving pytest's failing outcome.
 - **`record_property` is ignored.** Use `qualflare.parameter()` or
   `qualflare.label()`, which do reach the report.
 - **Captured stdout/stderr are not attached.** Attach what you need explicitly.
