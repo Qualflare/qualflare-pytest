@@ -3,21 +3,22 @@
 Things pytest does that this plugin does not capture, or captures only partly.
 Each entry says what you lose and what to do about it.
 
-## `xfail` and `xpass` are flattened
+## Expected-failure status distinctions are flattened
 
-pytest distinguishes four outcomes this plugin collapses to two:
+The report uses ordinary statuses rather than separate `xfail` and `xpass` values:
 
-| pytest | reported as |
-|---|---|
-| `xfail` (expected failure, and it failed) | `skipped` |
-| `xpass` (expected failure, but it passed) | `passed` |
+| pytest outcome | Report status | pytest exit code for an isolated case |
+|---|---|---|
+| `xfail` (expected failure, and it failed) | `skipped` | `0` |
+| Non-strict `xpass` (expected failure, but it passed) | `passed` | `0` |
+| Strict `xpass` under `xfail(strict=True)` | `failed` | `1` |
 
-That second row is the one that costs something. Under `xfail(strict=True)` an
-unexpected pass is a **failure** in pytest, and here it appears as an ordinary
-pass — so a test that pytest is failing your build over looks green in the report.
+A strict unexpected pass remains a failure in both pytest and the generated
+report. Its error text includes pytest's `[XPASS(strict)]` diagnostic.
 
-Nothing marks a case as expected-to-fail either, so an `xfail` is
-indistinguishable from a `skip`.
+The lost distinction is in the status: an expected failure shares `skipped`
+with an ordinary skip, and a non-strict unexpected pass shares `passed` with an
+ordinary pass. There is no dedicated expected-failure flag.
 
 ## `record_property` is ignored
 
