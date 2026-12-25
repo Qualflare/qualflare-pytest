@@ -17,8 +17,15 @@ permissions:
   contents: read
 
 jobs:
+  component-list:
+    # The libraries that ship with this version. Nothing is published without the list.
+    uses: Qualflare/.github/.github/workflows/component-list.yml@0b12a76e8c9d3de9339f2edd3c358d55a85375bc # 2026-12-25
+    with:
+      ecosystem: pypi
+
   release:
     name: Publish qualflare-pytest
+    needs: component-list
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -69,3 +76,11 @@ jobs:
         # No username, no password: omitting them is what selects Trusted
         # Publishing. Adding a token here would silently fall back to it.
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  attach-component-list:
+    needs: [component-list, release]
+    permissions:
+      contents: write # put the list on the GitHub release
+    uses: Qualflare/.github/.github/workflows/attach-component-list.yml@0b12a76e8c9d3de9339f2edd3c358d55a85375bc # 2026-12-25
+    with:
+      artifact-id: ${{ needs.component-list.outputs.artifact-id }}
